@@ -1,131 +1,130 @@
-![CI logo](https://codeinstitute.s3.amazonaws.com/fullstack/ci_logo_small.png)
+# CVGenius — AI-Powered CV & Cover Letter Builder
 
-Welcome USER_NAME,
+<p align="center">
+  <strong>Upload your CV. Paste a job description. Get a match score, missing skills, and a tailored cover letter in under 30 seconds.</strong><br/>
+  Your documents stay on your device. Only the extracted text is sent to the AI.
+</p>
 
-This is the Code Institute student template for Gitpod. We have preinstalled all of the tools you need to get started. It's perfectly ok to use this template as the basis for your project submissions.
-
-You can safely delete this README.md file or change it for your own project. Please do read it at least once, though! It contains some important information about Gitpod and the extensions we use. Some of this information has been updated since the video content was created. The last update to this file was: **June 18, 2024**
-
-## Gitpod Reminders
-
-To run a frontend (HTML, CSS, Javascript only) application in Gitpod, in the terminal, type:
-
-`python3 -m http.server`
-
-A blue button should appear to click: _Make Public_,
-
-Another blue button should appear to click: _Open Browser_.
-
-To run a backend Python file, type `python3 app.py` if your Python file is named `app.py`, of course.
-
-A blue button should appear to click: _Make Public_,
-
-Another blue button should appear to click: _Open Browser_.
-
-By Default, Gitpod gives you superuser security privileges. Therefore, you do not need to use the `sudo` (superuser do) command in the bash terminal in any of the lessons.
-
-To log into the Heroku toolbelt CLI:
-
-1. Log in to your Heroku account and go to *Account Settings* in the menu under your avatar.
-2. Scroll down to the *API Key* and click *Reveal*
-3. Copy the key
-4. In Gitpod, from the terminal, run `heroku_config`
-5. Paste in your API key when asked
-
-You can now use the `heroku` CLI program - try running `heroku apps` to confirm it works. This API key is unique and private to you, so do not share it. If you accidentally make it public, you can create a new one with _Regenerate API Key_.
-
-### Connecting your Mongo database
-
-- **Connect to Mongo CLI on a IDE**
-- navigate to your MongoDB Clusters Sandbox
-- click **"Connect"** button
-- select **"Connect with the MongoDB shell"**
-- select **"I have the mongo shell installed"**
-- choose **mongosh (2.0 or later)** for : **"Select your mongo shell version"**
-- choose option: **"Run your connection string in your command line"**
-- in the terminal, paste the copied code `mongo "mongodb+srv://<CLUSTER-NAME>.mongodb.net/<DBname>" --apiVersion 1 --username <USERNAME>`
-  - replace all `<angle-bracket>` keys with your own data
-- enter password _(will not echo **\*\*\*\*** on screen)_
-
-------
-
-## Release History
-
-We continually tweak and adjust this template to help give you the best experience. Here is the version history:
-
-**June 18, 2024,** Add Mongo back into template
-
-**June 14, 2024,** Temporarily remove Mongo until the key issue is resolved
-
-**May 28 2024:** Fix Mongo and Links installs
-
-**April 26 2024:** Update node version to 16
-
-**September 20 2023:** Update Python version to 3.9.17.
-
-**September 1 2021:** Remove `PGHOSTADDR` environment variable.
-
-**July 19 2021:** Remove `font_fix` script now that the terminal font issue is fixed.
-
-**July 2 2021:** Remove extensions that are not available in Open VSX.
-
-**June 30 2021:** Combined the P4 and P5 templates into one file, added the uptime script. See the FAQ at the end of this file.
-
-**June 10 2021:** Added: `font_fix` script and alias to fix the Terminal font issue
-
-**May 10 2021:** Added `heroku_config` script to allow Heroku API key to be stored as an environment variable.
-
-**April 7 2021:** Upgraded the template for VS Code instead of Theia.
-
-**October 21 2020:** Versions of the HTMLHint, Prettier, Bootstrap4 CDN and Auto Close extensions updated. The Python extension needs to stay the same version for now.
-
-**October 08 2020:** Additional large Gitpod files (`core.mongo*` and `core.python*`) are now hidden in the Explorer, and have been added to the `.gitignore` by default.
-
-**September 22 2020:** Gitpod occasionally creates large `core.Microsoft` files. These are now hidden in the Explorer. A `.gitignore` file has been created to make sure these files will not be committed, along with other common files.
-
-**April 16 2020:** The template now automatically installs MySQL instead of relying on the Gitpod MySQL image. The message about a Python linter not being installed has been dealt with, and the set-up files are now hidden in the Gitpod file explorer.
-
-**April 13 2020:** Added the _Prettier_ code beautifier extension instead of the code formatter built-in to Gitpod.
-
-**February 2020:** The initialisation files now _do not_ auto-delete. They will remain in your project. You can safely ignore them. They just make sure that your workspace is configured correctly each time you open it. It will also prevent the Gitpod configuration popup from appearing.
-
-**December 2019:** Added Eventyret's Bootstrap 4 extension. Type `!bscdn` in a HTML file to add the Bootstrap boilerplate. Check out the <a href="https://github.com/Eventyret/vscode-bcdn" target="_blank">README.md file at the official repo</a> for more options.
-
-------
-
-## FAQ about the uptime script
-
-**Why have you added this script?**
-
-It will help us to calculate how many running workspaces there are at any one time, which greatly helps us with cost and capacity planning. It will help us decide on the future direction of our cloud-based IDE strategy.
-
-**How will this affect me?**
-
-For everyday usage of Gitpod, it doesn’t have any effect at all. The script only captures the following data:
-
-- An ID that is randomly generated each time the workspace is started.
-- The current date and time
-- The workspace status of “started” or “running”, which is sent every 5 minutes.
-
-It is not possible for us or anyone else to trace the random ID back to an individual, and no personal data is being captured. It will not slow down the workspace or affect your work.
-
-**So….?**
-
-We want to tell you this so that we are being completely transparent about the data we collect and what we do with it.
-
-**Can I opt out?**
-
-Yes, you can. Since no personally identifiable information is being captured, we'd appreciate it if you let the script run; however if you are unhappy with the idea, simply run the following commands from the terminal window after creating the workspace, and this will remove the uptime script:
-
-```
-pkill uptime.sh
-rm .vscode/uptime.sh
-```
-
-**Anything more?**
-
-Yes! We'd strongly encourage you to look at the source code of the `uptime.sh` file so that you know what it's doing. As future software developers, it will be great practice to see how these shell scripts work.
+<p align="center">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18%2B-3C873A?logo=node.js&logoColor=white" />
+  <img alt="Express" src="https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white" />
+  <img alt="Groq" src="https://img.shields.io/badge/AI-Groq-F55036" />
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-blue" />
+</p>
 
 ---
 
-Happy coding!
+## What is CVGenius?
+
+CVGenius is a web application that helps job seekers tailor their CV to a specific job posting. Instead of sending the same generic CV to every role, you upload your CV, paste the job description, and the app:
+
+- **Scores how well your CV matches** the job (0–100)
+- **Lists the skills you have** that the job wants
+- **Lists the skills the job wants** that your CV is missing
+- **Suggests specific improvements** to make your CV stronger for this role
+- **Generates a tailored cover letter** that references your actual experience
+- **Rewrites your CV** to incorporate missing keywords and reorganize for the role — downloadable as PDF or Word
+
+Everything runs in your browser except the AI calls. Your CV file is processed on the server, the extracted text is sent to Groq's API, and nothing is stored anywhere.
+
+---
+
+## Table of Contents
+
+- [Why CVGenius?](#why-cvgenius)
+- [Features](#features)
+- [How It Works](#how-it-works)
+- [Project Structure](#project-structure)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Running](#running)
+- [Environment Variables](#environment-variables)
+- [Using the App](#using-the-app)
+- [API Reference](#api-reference)
+- [PWA & Offline Behaviour](#pwa--offline-behaviour)
+- [Security Notes](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [Known Limitations](#known-limitations)
+- [Roadmap Ideas](#roadmap-ideas)
+- [Tech Stack & Credits](#tech-stack--credits)
+- [License](#license)
+
+---
+
+## Why CVGenius?
+
+Most job seekers send the same CV to 30 jobs and hear back from one. The problem isn't their experience — it's that their CV doesn't speak the language of each specific role. Recruiters and Applicant Tracking Systems (ATS) scan for keywords that match the job description. A CV that says "frontend engineer" gets filtered out of a role that asks for "React developer," even if the underlying experience is identical.
+
+Manual tailoring takes 2–3 hours per application. Most people don't do it. CVGenius reduces that to about 30 seconds:
+
+1. Upload CV → 5 seconds
+2. Paste job description → 10 seconds
+3. Read the analysis → 2 minutes
+4. Generate cover letter → 15 seconds
+5. Download improved CV → 5 seconds
+
+That's the entire value proposition.
+
+| Concern | CVGenius approach |
+|---------|-------------------|
+| **Privacy** | CV file deleted from server after text extraction. Only text is sent to Groq. |
+| **Cost** | Free to self-host. Groq's free tier handles most personal use. |
+| **Speed** | Groq's LPU inference returns responses in under 3 seconds. |
+| **Formats** | Reads PDF, DOCX, DOC, TXT. Writes PDF and DOCX. |
+| **No database** | Every request is self-contained. Nothing persists. |
+| **PWA** | Installable, works offline for the shell (AI needs internet). |
+
+---
+
+## Features
+
+### Document upload
+- PDF, DOCX, DOC, or TXT
+- Drag-and-drop or click-to-browse
+- 10 MB file limit
+- Text extracted via `pdf-parse` (PDF) or `mammoth` (DOCX)
+
+### AI analysis
+- **Match score** — 0–100, honest assessment of fit
+- **Summary** — one sentence from the AI about the match
+- **Matching skills** — what you have that the job wants
+- **Missing skills** — what the job wants that you don't have
+- **Strengths** — 2–4 concrete observations from your CV
+- **Improvements** — 2–4 specific, actionable suggestions
+- **Keywords to add** — exact terms from the job description that should appear in your CV
+
+### Improved CV
+- AI rewrites your CV to better match the job
+- Preserves all factual information (dates, companies, titles, education)
+- Reorganizes bullets to emphasize relevant experience
+- Adds missing keywords where they can be reasonably inferred
+- Editable in-browser before download
+- Downloadable as **PDF** (via Puppeteer) or **Word .docx** (via `docx` library)
+
+### Cover letter
+- Tailored to the specific role
+- References 2–3 concrete experiences from your CV
+- Acknowledges one gap honestly
+- Under 350 words
+- No clichés ("team player", "passionate")
+- Copy to clipboard, download as PDF, or download as Word
+
+### User accounts
+- Simple sign-in page with username and password
+- Session stored in `sessionStorage` (until browser tab closes)
+- Sign-out button in header
+- No server-side auth — see [Security Notes](#security-notes) for what this means
+
+### PWA & UX
+- Installable on Android, iOS, desktop
+- Editorial magazine aesthetic — cream paper, serif headings, ink black, terracotta accents
+- Dark mode with persisted preference
+- Responsive from 320 px phones to wide desktops
+- Accessible: keyboard focus states, reduced-motion support, ARIA labels
+
+---
+
+## How It Works
+
+### The full pipeline
