@@ -305,3 +305,95 @@ heroku config:set GROQ_API_KEY="gsk_your_key_here"
 
 ### Development
 `npm start`
+
+## Environment Variables
+
+| **Variable** | **Required** | **Default** | **Description** |
+|:--------------|:-----------:|:------------|:------------|
+| GROQ_API_KEY | YES | - | Groq API key. The app won't start without it. |
+| PORT | NO | 3000 | HTTP port the server listens on. |
+
+## Getting a Groq API key
+ 
+ Go to [console.groq.com/keys](https://console.groq.com/home)
+
+Sign in (or create a free account)
+
+Click **Create API Key**
+
+Copy the key immediately — you won't see it again
+
+Store it as an environment variable. Never commit it to Git or paste it into any file that gets pushed
+
+
+## Using the App
+ 
+ ### First-time use
+  
+  Open `http://localhost:3000` → redirected to login
+
+  Enter the credentials (default: `admin` / `password` — change these in `login.html`)
+
+  You land on the upload screen
+
+  ### Full workflow
+  
+  **Step 1 — Upload your CV**
+   
+   Drag a PDF, DOCX, DOC, or TXT file into the dropzone, or click to browse Max 10 MB
+
+  **Step 2 — Paste the job description**
+
+   Paste the entire job posting, not just the title. The Analyze button stays disabled until at least 20 characters are pasted
+
+   **Step 3 — Read the analysis**
+
+  **Score ring** — 0–100 match score
+
+  **Summary** — one-sentence assessment
+
+  **Four result blocks** — matching skills, missing skills, strengths, improvements
+
+  **Keyword chips** — exact terms from the job description to add to your CV
+
+  **Option A — Improve your CV**
+  
+  Click ✨ **Improve my CV**
+
+  The AI rewrites your CV, tailoring it to the job
+
+  The improved CV appears in an editable text area
+
+  Edit it if you want
+
+  Click **⬇ Download PDF or ⬇ Download Word (.docx)**
+
+  **Option B — Generate a cover letter**
+  
+  Click **Generate Cover Letter →**
+
+  The AI writes a tailored cover letter
+
+  Copy to clipboard, download as PDF, or download as Word
+
+  **Start over**
+
+    Click Start over to return to the upload screen
+
+  ### Keyboard shortcuts
+
+   | Shortcut | Action |
+|---------|---------|
+| Tab | Move between fields |
+| Enter (in a textarea) | New line |
+| Ctrl+V | Paste clipboard content |
+
+## Sign out
+
+Click **↩ Sign out** in the top-right of the header. Your session is cleared and you're returned to the login page.
+
+
+
+
+
+
