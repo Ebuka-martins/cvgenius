@@ -28,6 +28,12 @@ const upload = multer({
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, '..', 'src')));
 app.use('/icons', express.static(path.join(__dirname, '..', 'assets', 'icons')));
+app.use('/favicon', express.static(path.join(__dirname, '..', 'assets', 'favicon')));
+
+// Browsers auto-request /favicon.ico — serve it so it never 404s
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'assets', 'favicon', 'favicon-32x32.png'));
+});
 
 // Root
 app.get('/', (req, res) => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvgenius-v9';
+const CACHE_NAME = 'cvgenius-v10';
 const ASSETS = [
   '/',
   '/index.html',
@@ -6,7 +6,11 @@ const ASSETS = [
   '/css/style.css?v=9',
   '/js/app.js?v=9',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
+  '/favicon/favicon-16x16.png',
+  '/favicon/favicon-32x32.png',
+  '/favicon/apple-touch-icon.png',
+  '/favicon.ico'
 ];
 
 self.addEventListener('install', (event) => {
