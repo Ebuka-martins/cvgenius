@@ -141,7 +141,6 @@ app.post('/api/download-resume', async (req, res) => {
     return res.status(400).json({ error: 'Format must be "pdf" or "docx".' });
   }
 
-  // Default filenames if not provided
   const safeFilename = filename || (format === 'pdf' ? 'document.pdf' : 'document.docx');
 
   try {
@@ -161,7 +160,7 @@ app.post('/api/download-resume', async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// DOCX generation — beautifully formatted
+// DOCX generation
 // ---------------------------------------------------------------------------
 async function sendDocx(res, text, filename) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel } = require('docx');
@@ -178,7 +177,6 @@ async function sendDocx(res, text, filename) {
       continue;
     }
 
-    // Detect headings (all caps, short length)
     const isHeading = /^[A-Z][A-Z\s&/,.'-]{2,}$/.test(trimmed) && trimmed.length < 60;
 
     if (isHeading) {
@@ -191,7 +189,6 @@ async function sendDocx(res, text, filename) {
         })
       );
     } 
-    // Detect bullet points
     else if (/^[•\-\*]\s/.test(trimmed)) {
       children.push(
         new Paragraph({
@@ -201,7 +198,6 @@ async function sendDocx(res, text, filename) {
         })
       );
     } 
-    // Normal paragraphs
     else {
       children.push(
         new Paragraph({
@@ -234,7 +230,7 @@ async function sendDocx(res, text, filename) {
 }
 
 // ---------------------------------------------------------------------------
-// PDF generation — Puppeteer renders HTML → PDF
+// PDF generation
 // ---------------------------------------------------------------------------
 async function sendPdf(res, text, filename) {
   const escapeHtml = (s) =>
@@ -242,17 +238,14 @@ async function sendPdf(res, text, filename) {
      .replace(/</g, '&lt;')
      .replace(/>/g, '&gt;');
 
-  // Convert raw text into nicely formatted HTML paragraphs and lists
   const formattedHtml = text.split('\n').map(line => {
     const trimmed = line.trim();
     if (trimmed === '') return '<br>';
     
-    // Detect bullet points
     if (/^[•\-\*]\s/.test(trimmed)) {
       return `<li style="margin-left: 20px; margin-bottom: 4px;">${escapeHtml(trimmed.replace(/^[•\-\*]\s+/, ''))}</li>`;
     }
     
-    // Detect headings (all caps and short)
     if (/^[A-Z][A-Z\s&/,.'-]{2,}$/.test(trimmed) && trimmed.length < 50) {
       return `<h2 style="font-size: 14pt; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-top: 16px; margin-bottom: 8px; color: #111;">${escapeHtml(trimmed)}</h2>`;
     }
@@ -295,7 +288,7 @@ ${formattedHtml}
 
   const browser = await puppeteer.launch({
     headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
   });
 
   try {
@@ -339,5 +332,30 @@ app.listen(PORT, () => {
     require.resolve('puppeteer');
   } catch {
     console.warn('⚠️  "puppeteer" not installed — PDF downloads will fail. Run: npm install puppeteer');
+  }
+
+  // Auto-open in browser ONLY when running locally (not on Heroku)
+  if (!process.env.DYNO) {
+    const url = `http://localhost:${PORT}`;
+    
+    // Attempt 1: Use the 'open' package (standard way)
+    try {
+      const open = require('open');
+      open(url).catch(() => {
+        console.log(`Could not open browser automatically. Please visit ${url}`);
+      });
+    } catch (e) {
+      // Attempt 2: Fallback to native Windows 'start' command
+      const { exec } = require('child_process');
+      const startCmd = process.platform === 'win32' ? `start ${url}` : 
+                       process.platform === 'darwin' ? `open ${url}` : 
+                       `xdg-open ${url}`;
+      
+      exec(startCmd, (err) => {
+        if (err) {
+          console.log(`Could not open browser automatically. Please visit ${url}`);
+        }
+      });
+    }
   }
 });

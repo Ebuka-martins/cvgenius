@@ -4,8 +4,9 @@
   "description": "AI-powered CV and cover letter builder",
   "main": "server/index.js",
   "scripts": {
-    "start": "node start.js",
-    "dev": "node server/index.js"
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "heroku-postbuild": "mkdir -p ./.cache && mv /app/.cache/puppeteer ./.cache || true"
   },
   "dependencies": {
     "docx": "^9.16.0",
