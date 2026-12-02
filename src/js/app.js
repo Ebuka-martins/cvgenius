@@ -436,3 +436,60 @@ document.getElementById('reset-btn').addEventListener('click', () => {
 document.getElementById('back-to-results').addEventListener('click', () => {
   showStep(resultsSection);
 });
+
+// ==========================================
+// PWA Install Banner Logic
+// ==========================================
+let deferredPrompt;
+const installBanner = document.getElementById('install-banner');
+const installBtn = document.getElementById('install-btn');
+const closeInstallBtn = document.getElementById('close-install-btn');
+
+// Check if the user already dismissed the banner previously
+const hasDismissed = localStorage.getItem('cvgenius-install-dismissed');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  // Prevent Chrome from showing its default mini-infobar
+  e.preventDefault();
+  // Stash the event so it can be triggered later.
+  deferredPrompt = e;
+
+  // If the user hasn't dismissed it, show our custom banner
+  if (!hasDismissed && installBanner) {
+    installBanner.hidden = false;
+  }
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    
+    // Show the install prompt
+    deferredPrompt.prompt();
+    
+    // Wait for the user to respond to the prompt
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(`User response to the install prompt: ${outcome}`);
+    
+    // We've used the prompt, and can't use it again, throw it away
+    deferredPrompt = null;
+    
+    // Hide our banner
+    installBanner.hidden = true;
+  });
+}
+
+if (closeInstallBtn) {
+  closeInstallBtn.addEventListener('click', () => {
+    installBanner.hidden = true;
+    // Remember they dismissed it so we don't annoy them again
+    localStorage.setItem('cvgenius-install-dismissed', 'true');
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  // Log install to analytics if needed
+  console.log('INSTALL: Success');
+  installBanner.hidden = true;
+  deferredPrompt = null;
+});

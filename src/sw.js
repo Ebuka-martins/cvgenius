@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvgenius-v10';
+const CACHE_NAME = 'cvgenius-v11';
 const ASSETS = [
   '/',
   '/index.html',
@@ -40,6 +40,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
+  // Only handle http/https requests
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     return;
   }
@@ -57,6 +58,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Standard PWA fetch handler: Cache first, fallback to Network
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -70,6 +72,11 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       });
-    }).catch(() => caches.match('/index.html'))
+    }).catch(() => {
+      // If offline and not in cache, return the main app shell for navigation requests
+      if (event.request.mode === 'navigate') {
+        return caches.match('/index.html');
+      }
+    })
   );
 });

@@ -884,3 +884,80 @@ textarea::placeholder {
     display: none;
   }
 }
+
+/* Install App Banner */
+.install-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  max-width: 500px;
+  background: var(--paper-2, #252019);
+  border: 1px solid var(--rule, #3D352C);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  z-index: 9999;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.4s ease-out;
+}
+
+.install-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.install-icon {
+  font-size: 1.5rem;
+}
+
+.install-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.install-text strong {
+  color: var(--text, #F0E9DC);
+  font-size: 0.95rem;
+}
+
+.install-text span {
+  color: var(--text-muted, #A69A88);
+}
+
+.install-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-small {
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@keyframes slideUp {
+  from { bottom: -100px; opacity: 0; }
+  to { bottom: 20px; opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .install-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    bottom: 10px;
+    width: calc(100% - 20px);
+  }
+  .install-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
