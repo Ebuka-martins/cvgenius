@@ -54,6 +54,24 @@ function setLoading(btn, loading, text = 'Working…') {
   }
 }
 
+// FIXED: Bulletproof download logic to prevent "about:blank" issues
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none'; // Hide it
+  
+  document.body.appendChild(a);
+  a.click();
+  
+  // Give the browser a moment to register the download before cleaning up
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1000); 
+}
+
 // ---------------------------------------------------------------------------
 // Step 1: Upload
 // ---------------------------------------------------------------------------
@@ -90,7 +108,6 @@ function handleCVFile(file) {
 
   state.cvFile = file;
   
-  // FIXED: Added safety check to prevent crash if element is missing
   if (fileName) {
     fileName.textContent = `📎 ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
   }
@@ -212,7 +229,7 @@ document.getElementById('improve-btn').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Step 4 → downloads
+// Step 4 → downloads (Improved Resume)
 // ---------------------------------------------------------------------------
 
 // PDF download
@@ -227,7 +244,7 @@ document.getElementById('download-pdf').addEventListener('click', async () => {
     const res = await fetch('/api/download-resume', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, format: 'pdf' })
+      body: JSON.stringify({ text, format: 'pdf', filename: 'improved-resume.pdf' })
     });
 
     if (!res.ok) {
@@ -241,7 +258,6 @@ document.getElementById('download-pdf').addEventListener('click', async () => {
     }
 
     const blob = await res.blob();
-
     const head = await blob.slice(0, 5).text();
     if (!head.startsWith('%PDF-')) {
       throw new Error('Downloaded file is not a valid PDF. Check server logs.');
@@ -269,7 +285,7 @@ document.getElementById('download-docx').addEventListener('click', async () => {
     const res = await fetch('/api/download-resume', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, format: 'docx' })
+      body: JSON.stringify({ text, format: 'docx', filename: 'improved-resume.docx' })
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -284,17 +300,6 @@ document.getElementById('download-docx').addEventListener('click', async () => {
     setLoading(btn, false);
   }
 });
-
-function triggerDownload(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 
 document.getElementById('back-to-results-2').addEventListener('click', () => {
   showStep(resultsSection);
@@ -357,7 +362,7 @@ document.getElementById('cover-download-pdf').addEventListener('click', async ()
     const res = await fetch('/api/download-resume', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, format: 'pdf' })
+      body: JSON.stringify({ text, format: 'pdf', filename: 'cover-letter.pdf' })
     });
 
     if (!res.ok) {
@@ -397,7 +402,7 @@ document.getElementById('cover-download-docx').addEventListener('click', async (
     const res = await fetch('/api/download-resume', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, format: 'docx' })
+      body: JSON.stringify({ text, format: 'docx', filename: 'cover-letter.docx' })
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -428,9 +433,7 @@ document.getElementById('reset-btn').addEventListener('click', () => {
   };
   cvInput.value = '';
   jobInput.value = '';
-  // FIXED: Safety check
   if (fileName) fileName.textContent = '';
-  
   analyzeBtn.disabled = true;
   document.getElementById('improved-output').value = '';
   document.getElementById('cover-output').textContent = '';
@@ -448,13 +451,11 @@ let deferredPrompt;
 const installBanner = document.getElementById('install-banner');
 const installBtn = document.getElementById('install-btn');
 const closeInstallBtn = document.getElementById('close-install-btn');
-
 const hasDismissed = localStorage.getItem('cvgenius-install-dismissed');
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-
   if (!hasDismissed && installBanner) {
     installBanner.hidden = false;
   }

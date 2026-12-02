@@ -47,7 +47,6 @@ app.get('/api/health', (req, res) => {
 
 // ---------------------------------------------------------------------------
 // POST /api/analyze
-// Upload CV + job description → returns missing skills + match analysis
 // ---------------------------------------------------------------------------
 app.post('/api/analyze', upload.single('cv'), async (req, res) => {
   if (!req.file) {
@@ -133,7 +132,8 @@ app.post('/api/improve-resume', async (req, res) => {
 // POST /api/download-resume
 // ---------------------------------------------------------------------------
 app.post('/api/download-resume', async (req, res) => {
-  const { text, format } = req.body;
+  const { text, format, filename } = req.body;
+  
   if (!text || text.trim().length < 10) {
     return res.status(400).json({ error: 'Text is required.' });
   }
@@ -141,15 +141,17 @@ app.post('/api/download-resume', async (req, res) => {
     return res.status(400).json({ error: 'Format must be "pdf" or "docx".' });
   }
 
+  // Default filenames if not provided
+  const safeFilename = filename || (format === 'pdf' ? 'document.pdf' : 'document.docx');
+
   try {
     if (format === 'docx') {
-      await sendDocx(res, text);
+      await sendDocx(res, text, safeFilename);
     } else {
-      await sendPdf(res, text);
+      await sendPdf(res, text, safeFilename);
     }
   } catch (err) {
     console.error('Download error:', err);
-    // Only send JSON if headers haven't been sent yet
     if (!res.headersSent) {
       res.status(500).json({ error: err.message || 'Download failed.' });
     } else {
@@ -159,9 +161,9 @@ app.post('/api/download-resume', async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// DOCX generation — using the `docx` library
+// DOCX generation — beautifully formatted
 // ---------------------------------------------------------------------------
-async function sendDocx(res, text) {
+async function sendDocx(res, text, filename) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel } = require('docx');
 
   const lines = text.split('\n');
@@ -172,33 +174,39 @@ async function sendDocx(res, text) {
     const trimmed = line.trim();
 
     if (trimmed === '') {
-      children.push(new Paragraph({ text: '' }));
+      children.push(new Paragraph({ text: '', spacing: { after: 120 } }));
       continue;
     }
 
+    // Detect headings (all caps, short length)
     const isHeading = /^[A-Z][A-Z\s&/,.'-]{2,}$/.test(trimmed) && trimmed.length < 60;
 
     if (isHeading) {
       children.push(
         new Paragraph({
           heading: HeadingLevel.HEADING_2,
-          children: [new TextRun({ text: trimmed, bold: true, size: 28 })],
-          spacing: { before: 240, after: 120 }
+          children: [new TextRun({ text: trimmed.toUpperCase(), bold: true, size: 28, font: 'Calibri' })],
+          spacing: { before: 240, after: 120 },
+          border: { bottom: { color: "CCCCCC", space: 1, style: "single", size: 6 } }
         })
       );
-    } else if (/^[•\-\*]\s/.test(trimmed)) {
+    } 
+    // Detect bullet points
+    else if (/^[•\-\*]\s/.test(trimmed)) {
       children.push(
         new Paragraph({
-          children: [new TextRun({ text: trimmed.replace(/^[•\-\*]\s+/, ''), size: 22 })],
+          children: [new TextRun({ text: trimmed.replace(/^[•\-\*]\s+/, ''), size: 22, font: 'Calibri' })],
           bullet: { level: 0 },
           spacing: { after: 80 }
         })
       );
-    } else {
+    } 
+    // Normal paragraphs
+    else {
       children.push(
         new Paragraph({
-          children: [new TextRun({ text: trimmed, size: 22 })],
-          spacing: { after: 100 }
+          children: [new TextRun({ text: trimmed, size: 22, font: 'Calibri' })],
+          spacing: { after: 120, line: 276 }
         })
       );
     }
@@ -221,18 +229,36 @@ async function sendDocx(res, text) {
     'Content-Type',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   );
-  res.setHeader('Content-Disposition', 'attachment; filename="improved-resume.docx"');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   res.end(buffer, 'binary');
 }
 
 // ---------------------------------------------------------------------------
 // PDF generation — Puppeteer renders HTML → PDF
 // ---------------------------------------------------------------------------
-async function sendPdf(res, text) {
+async function sendPdf(res, text, filename) {
   const escapeHtml = (s) =>
     s.replace(/&/g, '&amp;')
      .replace(/</g, '&lt;')
      .replace(/>/g, '&gt;');
+
+  // Convert raw text into nicely formatted HTML paragraphs and lists
+  const formattedHtml = text.split('\n').map(line => {
+    const trimmed = line.trim();
+    if (trimmed === '') return '<br>';
+    
+    // Detect bullet points
+    if (/^[•\-\*]\s/.test(trimmed)) {
+      return `<li style="margin-left: 20px; margin-bottom: 4px;">${escapeHtml(trimmed.replace(/^[•\-\*]\s+/, ''))}</li>`;
+    }
+    
+    // Detect headings (all caps and short)
+    if (/^[A-Z][A-Z\s&/,.'-]{2,}$/.test(trimmed) && trimmed.length < 50) {
+      return `<h2 style="font-size: 14pt; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-top: 16px; margin-bottom: 8px; color: #111;">${escapeHtml(trimmed)}</h2>`;
+    }
+    
+    return `<p style="margin-bottom: 8px;">${escapeHtml(trimmed)}</p>`;
+  }).join('');
 
   const html = `<!DOCTYPE html>
 <html>
@@ -241,24 +267,22 @@ async function sendPdf(res, text) {
 <style>
   @page { size: A4; margin: 20mm; }
   body {
-    font-family: 'Helvetica', 'Arial', sans-serif;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 11pt;
-    line-height: 1.5;
-    color: #1a1a1a;
+    line-height: 1.6;
+    color: #333;
     margin: 0;
     padding: 0;
   }
-  pre {
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    font-family: inherit;
-    font-size: inherit;
-    margin: 0;
-  }
+  h1 { font-size: 24pt; text-align: center; margin-bottom: 4px; color: #111; }
+  h2 { font-size: 14pt; margin-top: 20px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  p { margin: 0 0 8px 0; }
+  ul { margin-top: 0; padding-left: 20px; }
+  li { margin-bottom: 4px; }
 </style>
 </head>
 <body>
-<pre>${escapeHtml(text)}</pre>
+${formattedHtml}
 </body>
 </html>`;
 
@@ -278,7 +302,6 @@ async function sendPdf(res, text) {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle0' });
 
-    // Generate PDF as a Buffer (not Uint8Array)
     const pdfBuffer = Buffer.from(
       await page.pdf({
         format: 'A4',
@@ -287,12 +310,11 @@ async function sendPdf(res, text) {
       })
     );
 
-    // CRITICAL: send as raw binary with complete headers
     res.set({
       'Content-Type': 'application/pdf',
       'Content-Length': pdfBuffer.length,
       'Content-Transfer-Encoding': 'binary',
-      'Content-Disposition': 'attachment; filename="improved-resume.pdf"',
+      'Content-Disposition': `attachment; filename="${filename}"`,
       'Cache-Control': 'no-store'
     });
 

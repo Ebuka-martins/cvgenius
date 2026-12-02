@@ -961,3 +961,8 @@ textarea::placeholder {
     justify-content: flex-end;
   }
 }
+
+/* Force the banner to disappear when the hidden attribute is applied */
+.install-banner[hidden] {
+  display: none !important;
+}
