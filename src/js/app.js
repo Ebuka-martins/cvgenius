@@ -89,7 +89,12 @@ function handleCVFile(file) {
   }
 
   state.cvFile = file;
-  fileName.textContent = `📎 ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+  
+  // FIXED: Added safety check to prevent crash if element is missing
+  if (fileName) {
+    fileName.textContent = `📎 ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+  }
+  
   showStep(jobSection);
   jobInput.focus();
 }
@@ -225,13 +230,11 @@ document.getElementById('download-pdf').addEventListener('click', async () => {
       body: JSON.stringify({ text, format: 'pdf' })
     });
 
-    // If the server errored, it returns JSON. If it succeeded, it returns a binary PDF.
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || 'PDF download failed.');
     }
 
-    // Verify we actually got a PDF back
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/pdf')) {
       throw new Error('Server did not return a PDF. Check server logs.');
@@ -239,7 +242,6 @@ document.getElementById('download-pdf').addEventListener('click', async () => {
 
     const blob = await res.blob();
 
-    // Sanity check: PDFs start with "%PDF-"
     const head = await blob.slice(0, 5).text();
     if (!head.startsWith('%PDF-')) {
       throw new Error('Downloaded file is not a valid PDF. Check server logs.');
@@ -426,7 +428,9 @@ document.getElementById('reset-btn').addEventListener('click', () => {
   };
   cvInput.value = '';
   jobInput.value = '';
-  fileName.textContent = '';
+  // FIXED: Safety check
+  if (fileName) fileName.textContent = '';
+  
   analyzeBtn.disabled = true;
   document.getElementById('improved-output').value = '';
   document.getElementById('cover-output').textContent = '';
@@ -445,16 +449,12 @@ const installBanner = document.getElementById('install-banner');
 const installBtn = document.getElementById('install-btn');
 const closeInstallBtn = document.getElementById('close-install-btn');
 
-// Check if the user already dismissed the banner previously
 const hasDismissed = localStorage.getItem('cvgenius-install-dismissed');
 
 window.addEventListener('beforeinstallprompt', (e) => {
-  // Prevent Chrome from showing its default mini-infobar
   e.preventDefault();
-  // Stash the event so it can be triggered later.
   deferredPrompt = e;
 
-  // If the user hasn't dismissed it, show our custom banner
   if (!hasDismissed && installBanner) {
     installBanner.hidden = false;
   }
@@ -463,18 +463,10 @@ window.addEventListener('beforeinstallprompt', (e) => {
 if (installBtn) {
   installBtn.addEventListener('click', async () => {
     if (!deferredPrompt) return;
-    
-    // Show the install prompt
     deferredPrompt.prompt();
-    
-    // Wait for the user to respond to the prompt
     const { outcome } = await deferredPrompt.userChoice;
     console.log(`User response to the install prompt: ${outcome}`);
-    
-    // We've used the prompt, and can't use it again, throw it away
     deferredPrompt = null;
-    
-    // Hide our banner
     installBanner.hidden = true;
   });
 }
@@ -482,13 +474,11 @@ if (installBtn) {
 if (closeInstallBtn) {
   closeInstallBtn.addEventListener('click', () => {
     installBanner.hidden = true;
-    // Remember they dismissed it so we don't annoy them again
     localStorage.setItem('cvgenius-install-dismissed', 'true');
   });
 }
 
 window.addEventListener('appinstalled', () => {
-  // Log install to analytics if needed
   console.log('INSTALL: Success');
   installBanner.hidden = true;
   deferredPrompt = null;

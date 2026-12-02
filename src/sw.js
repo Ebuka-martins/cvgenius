@@ -1,12 +1,12 @@
-const CACHE_NAME = 'cvgenius-v11';
+const CACHE_NAME = 'cvgenius-v13';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/css/style.css?v=9',
   '/js/app.js?v=9',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  '/icons/android-chrome-192x192.png',
+  '/icons/android-chrome-512x512.png',
   '/favicon/favicon-16x16.png',
   '/favicon/favicon-32x32.png',
   '/favicon/apple-touch-icon.png',
@@ -40,12 +40,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Only handle http/https requests
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     return;
   }
 
-  // Never cache API, sw.js, or auth pages
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname === '/sw.js' ||
@@ -58,7 +56,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Standard PWA fetch handler: Cache first, fallback to Network
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -72,11 +69,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       });
-    }).catch(() => {
-      // If offline and not in cache, return the main app shell for navigation requests
-      if (event.request.mode === 'navigate') {
-        return caches.match('/index.html');
-      }
-    })
+    }).catch(() => caches.match('/index.html'))
   );
 });
